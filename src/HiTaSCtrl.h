@@ -54,6 +54,11 @@ private:
     bool PPdebug;
 
     IProgressListener* m_ProgressListener;
+    // Number of subtable solves that ended on the max-time limit in
+    // the last FullJJ/AHiTaS run (0 = every solve completed). Reset
+    // at run start, incremented from the CSP time-limit status flag
+    // after each solve.
+    long m_nTimeLimitedSolves;
     void FireUpperBound(int UB);
     void FireLowerBound(int LB);
     void FireUpdateGroup(int perc);
@@ -71,6 +76,7 @@ public:
     HiTaSCtrl()
     {
         m_ProgressListener = NULL;
+        m_nTimeLimitedSolves = 0;
         // Error strings are embedded at build time (ErrorStrings.txt, see
         // CMakeLists.txt); LoadErrorStrings remains as an optional
         // runtime override from a CWD file.
@@ -112,6 +118,13 @@ public:
     
     long FullJJ(const char* InFileJJ, const char* OutFile, long MaxTime, const char* ILMFile, const char* OutDir, const char* Solver);
     long AHiTaS(const char* ParsFile, const char* FilesFile, long MaxTime, const char* ILMFile, const char* TauOutDir, const char* Solver, bool DoSingleWithSingle, bool DoSingleWithMore, bool DoCountBounds) ;
+    /* Count of subtable solves that ended on the max-time limit in the
+     * last FullJJ/AHiTaS run. 0 = every solve completed within its
+     * budget; a positive count means the returned suppression pattern
+     * is truncated (the incumbent at cutoff, not the optimum). */
+    long GetTimeLimitedSolves();
+private:
+    void RecordTimeLimitedSolve(const char* Solver);
     
 };
 

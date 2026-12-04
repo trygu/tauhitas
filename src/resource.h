@@ -39,6 +39,9 @@
 #define JJFEASTOL       111
 #define JJOPTTOL        112
 #define JJMAXTIME       113
+/* Result constant (read with CSPGetIntegerConstant after a solve): 1
+ * iff the last CSPoptimize ended on the max-time limit. */
+#define JJTIMELIMITED   114
 
 // Error constants
 #define HITAS_FILENOTFOUND              5000

@@ -275,6 +275,21 @@ void HiTaSCtrl::SetJJconstantsDbl(const int ConstName, const double ConstValue)
     }
 }
 
+/* Read the CSP time-limit status flag left by the last solve and
+ * count it into the per-run aggregate. The flag survives CSPfreeprob
+ * (it is engine state, not problem state), so it is read after the
+ * solve returned. */
+void HiTaSCtrl::RecordTimeLimitedSolve(const char* Solver)
+{
+    if (CSPGetIntegerConstant(Solver, JJTIMELIMITED) != 0)
+        m_nTimeLimitedSolves++;
+}
+
+long HiTaSCtrl::GetTimeLimitedSolves()
+{
+    return m_nTimeLimitedSolves;
+}
+
 long HiTaSCtrl::GetJJconstantsInt(const int ConstName)
 {
     FILE *LogFile;
@@ -405,6 +420,7 @@ long HiTaSCtrl::FullJJ(const char* InFileJJ, const char* OutFile, long MaxTime, 
         // Append OUTDIR to default filenames in JJ-code
         CSPSetFileNames(Solver, OUTDIR);
         CSPdefinestoptime(MyStopTime);
+        m_nTimeLimitedSolves = 0;   // per-run counter
         MAX_TIME=MaxTime*60.0; // MaxTime in minutes, MAX_TIME in seconds
         
         // Set JJ-constants
@@ -606,7 +622,8 @@ long HiTaSCtrl::FullJJ(const char* InFileJJ, const char* OutFile, long MaxTime, 
         }
 
         JJTime = hitas_seconds() - JJTime; // t0 is now time needed to optimize
-        
+        RecordTimeLimitedSolve(Solver);
+
         LogPrintf(LogName,"Get solution\n");
 	try
 	{
@@ -754,6 +771,7 @@ long HiTaSCtrl::AHiTaS(const char* ParsFile, const char* FilesFile, long MaxTime
         TotalTime = hitas_seconds();
         //Infile = OpenFile(ParsFile,"r");
 
+        m_nTimeLimitedSolves = 0;   // per-run counter
         MAX_TIME=MaxTime*60.0; // MaxTime in minutes, MAX_TIME in seconds
 
         // Set JJ-constants
@@ -923,6 +941,7 @@ long HiTaSCtrl::AHiTaS(const char* ParsFile, const char* FilesFile, long MaxTime
                 return(code);
             }
             JJTotalTime += JJTime;
+            RecordTimeLimitedSolve(Solver);
 
             PPDEBUG ? JJUit=OpenFile(OutName.c_str(),"a") : JJUit=OpenFile(OutName.c_str(),"w");
             Tab.PrintData(*JJUit);
@@ -1142,6 +1161,7 @@ long HiTaSCtrl::AHiTaS(const char* ParsFile, const char* FilesFile, long MaxTime
                                     }
 
                                     JJTotalTime += JJTime;
+                                    RecordTimeLimitedSolve(Solver);
 		       
                                     Update(BTab, Tab, ReturnCode, MaxBounds); // Update suppressions in BTab
 		       
