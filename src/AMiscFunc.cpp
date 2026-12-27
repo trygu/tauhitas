@@ -466,6 +466,7 @@ static void SetCountBounds(JJTable& Tab, CountInfo& Y, TotCountInfo &Yc)
 						else					// One singleton and one dominance unsafe cell
 							DoIt = !DOSINGLEWITHMORE;	// If DOSINGLEWITHMORE = true then already dealt with in DoSingletons
                                         }
+                                        else DoIt = true; // Two cells, no singletons
                                 }
 			}
 					
